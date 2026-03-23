@@ -1,0 +1,91 @@
+# ============================================================
+# NeuroPulse — Central Configuration
+# ============================================================
+
+# --- Camera Settings ---
+camera:
+  index: 0                    # Webcam device index (0 = default)
+  width: 640                  # Capture width
+  height: 480                 # Capture height
+  fps: 30                     # Target FPS
+
+# --- Detection (YOLO + MediaPipe) ---
+detector:
+  face_model: "yolov8n.pt"               # YOLO model for person detection gate
+  confidence_threshold: 0.5               # Min detection confidence
+  device: "cpu"                           # "cpu" or "cuda"
+  use_yolo_gate: true                     # Use YOLO person detection as gate
+  # EAR (Eye Aspect Ratio) thresholds
+  ear_threshold_open: 0.25                # EAR above this = eye fully open
+  ear_threshold_closed: 0.18              # EAR below this = eye fully closed
+  # MAR (Mouth Aspect Ratio) thresholds
+  mar_threshold_normal: 0.35              # MAR below this = normal mouth
+  mar_threshold_yawn: 0.65                # MAR above this = yawning
+
+# --- Feature Preprocessing ---
+preprocessing:
+  feature_dim: 9              # Number of features per frame
+  smoothing_alpha: 0.3        # EMA smoothing factor (0 = no smoothing, 1 = no memory)
+  window_size: 60             # Sliding window length (frames)
+  window_stride: 5            # Stride between windows (frames)
+
+# --- Temporal Classifier (BiLSTM) ---
+classifier:
+  model_type: "bilstm"        # "bilstm", "gru", or "tcn"
+  input_dim: 9                # Must match preprocessing.feature_dim
+  hidden_dim: 64              # LSTM hidden units
+  num_layers: 2               # Number of stacked LSTM layers
+  num_classes: 4              # Focused, Normal, Overloaded, Fatigued
+  dropout: 0.3                # Dropout rate
+  model_path: "models/classifier.pt"
+  device: "cpu"
+
+# --- Cognitive States ---
+states:
+  labels:
+    - "Focused"
+    - "Normal"
+    - "Overloaded"
+    - "Fatigued"
+  positive:
+    - "Focused"
+    - "Normal"
+  negative:
+    - "Overloaded"
+    - "Fatigued"
+
+# --- Recommendation Messages ---
+recommendations:
+  Focused:
+    - "You Are Focused"
+    - "Excellent Work"
+    - "Keep Going"
+  Normal:
+    - "Keep Going"
+    - "Excellent Work"
+    - "You're Doing Great"
+  Overloaded:
+    - "Take a Break"
+    - "Adjust Task Assignment"
+    - "Try a Simpler Task"
+  Fatigued:
+    - "Take a Break"
+    - "Hydrate"
+    - "Rest Your Eyes"
+
+# --- Output & Logging ---
+output:
+  log_to_console: true
+  log_to_file: true
+  log_path: "logs/session.log"
+  storage_backend: "json"     # "json" or "sqlite"
+  storage_path: "logs/predictions.json"
+
+# --- API Server ---
+api:
+  host: "127.0.0.1"
+  port: 8000
+
+# --- Dashboard ---
+dashboard:
+  port: 8501
