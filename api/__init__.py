@@ -1,1 +1,1 @@
-# API package — FastAPI backend (Phase 5)
+# NeuroPulse API Package
